@@ -1,0 +1,484 @@
+/*
+ * Mac Music Tagger – стиль «жидкое стекло» поверх AtlantaFX Cupertino (светлая / тёмная тема).
+ *
+ * JavaFX не умеет размывать содержимое за окном, поэтому матовый вид собран из:
+ *   • мягкого многоцветного градиентного фона окна,
+ *   • полупрозрачных скруглённых «стеклянных» панелей со светлой верхней кромкой и слоем блика,
+ *   • собственных цветовых переменных AtlantaFX, перекрашенных для кнопок, полей ввода и строк таблицы.
+ * Тени используются только для непрозрачных элементов (обложка, уведомления): тень под
+ * полупрозрачной панелью просвечивает сквозь заливку и выглядит грязно.
+ */
+
+/* ------------------------------------------------------------------ палитры */
+
+/* Тёмная = в стиле Ableton Live: матовые нейтральные серые, тонкие границы, янтарно-оранжевый акцент. */
+.dark {
+    /* Семантические цвета AtlantaFX → их подхватывает каждый элемент, меню и диалог */
+    -color-bg-default: #1E1E1E;
+    -color-bg-overlay: #282828;
+    -color-bg-subtle: #282828;
+    -color-bg-inset: #161616;
+    -color-border-default: #404040;
+    -color-border-muted: #333333;
+    -color-border-subtle: #2C2C2C;
+    -color-fg-default: #E6E6E6;
+    -color-fg-muted: #A3A3A3;
+    -color-fg-subtle: #7C7C7C;
+    -color-fg-emphasis: #FFFFFF;
+    -color-accent-fg: #F5A623;
+    -color-accent-emphasis: #FF764D;
+    -color-accent-muted: rgba(255, 118, 77, 0.40);
+    -color-accent-subtle: rgba(255, 118, 77, 0.16);
+
+    /* поверхности */
+    -glass-bg: #282828;
+    -glass-sheen: rgba(255, 255, 255, 0.025);
+    -glass-edge-top: rgba(255, 255, 255, 0.10);
+    -glass-edge-bottom: rgba(255, 255, 255, 0.04);
+    -glass-input-bg: #1E1E1E;
+    -glass-input-bg-focus: #191919;
+    -glass-input-border: #404040;
+    -glass-btn-bg: #333333;
+    -glass-btn-hover: #3D3D3D;
+    -glass-btn-pressed: #2B2B2B;
+    -glass-btn-border: #444444;
+    -glass-hover: rgba(255, 255, 255, 0.05);
+    -glass-select: rgba(255, 118, 77, 0.30);
+    -glass-select-inactive: rgba(255, 255, 255, 0.10);
+    -glass-text-muted: #A3A3A3;
+}
+
+.light {
+    -glass-bg: rgba(255, 255, 255, 0.58);
+    -glass-sheen: rgba(255, 255, 255, 0.55);
+    -glass-edge-top: rgba(255, 255, 255, 0.95);
+    -glass-edge-bottom: rgba(255, 255, 255, 0.35);
+    -glass-input-bg: rgba(255, 255, 255, 0.70);
+    -glass-input-bg-focus: rgba(255, 255, 255, 0.95);
+    -glass-input-border: rgba(60, 60, 67, 0.20);
+    -glass-btn-bg: rgba(255, 255, 255, 0.75);
+    -glass-btn-hover: rgba(255, 255, 255, 0.98);
+    -glass-btn-pressed: rgba(220, 224, 236, 0.85);
+    -glass-btn-border: rgba(60, 60, 67, 0.18);
+    -glass-hover: rgba(0, 0, 0, 0.045);
+    -glass-select: rgba(10, 132, 255, 0.24);
+    -glass-select-inactive: rgba(60, 60, 67, 0.12);
+    -glass-text-muted: rgba(60, 60, 67, 0.65);
+}
+
+/* ------------------------------------------------------------------ фон окна */
+
+.app-root {
+    -fx-font-size: 13px;
+}
+
+.app-root.dark {
+    -fx-background-color: #1E1E1E;
+}
+
+.app-root.light {
+    -fx-background-color:
+        radial-gradient(center 8% 4%, radius 60%, rgba(120, 165, 255, 0.70), rgba(120, 165, 255, 0)),
+        radial-gradient(center 96% 12%, radius 45%, rgba(255, 150, 205, 0.50), rgba(255, 150, 205, 0)),
+        radial-gradient(center 88% 100%, radius 62%, rgba(130, 215, 255, 0.65), rgba(130, 215, 255, 0)),
+        radial-gradient(center 0% 100%, radius 45%, rgba(170, 240, 215, 0.50), rgba(170, 240, 215, 0)),
+        linear-gradient(to bottom right, #eef2fb, #f6f1fa);
+}
+
+/* ------------------------------------------------------------------ стеклянные поверхности */
+
+.glass-card {
+    -fx-background-color: -glass-bg, linear-gradient(to bottom, -glass-sheen, transparent 40%);
+    -fx-background-radius: 22, 22;
+    -fx-border-color: linear-gradient(to bottom, -glass-edge-top, -glass-edge-bottom);
+    -fx-border-width: 1;
+    -fx-border-radius: 22;
+}
+
+.glass-toolbar {
+    -fx-background-color: -glass-bg, linear-gradient(to bottom, -glass-sheen, transparent 70%);
+    -fx-background-radius: 18, 18;
+    -fx-border-color: linear-gradient(to bottom, -glass-edge-top, -glass-edge-bottom);
+    -fx-border-radius: 18;
+    -fx-padding: 7 10 7 10;
+    -fx-spacing: 6;
+}
+
+.glass-status {
+    -fx-background-color: -glass-bg;
+    -fx-background-radius: 16;
+    -fx-border-color: linear-gradient(to bottom, -glass-edge-top, -glass-edge-bottom);
+    -fx-border-radius: 16;
+}
+
+.glass-inset {
+    -fx-background-color: -glass-input-bg;
+    -fx-background-radius: 18;
+    -fx-border-color: -glass-input-border;
+    -fx-border-radius: 18;
+}
+
+/* Прозрачные служебные слои, чтобы стекло просвечивало */
+.glass-split,
+.glass-split > .split-pane-divider,
+.scroll-pane,
+.scroll-pane > .viewport,
+.editor-scroll > .viewport,
+.empty-pane {
+    -fx-background-color: transparent;
+}
+
+.glass-split {
+    -fx-padding: 12;
+    -fx-background-insets: 0;
+}
+
+.glass-split > .split-pane-divider {
+    -fx-padding: 0 4 0 4;
+    -fx-opacity: 1;
+}
+
+.glass-split > .split-pane-divider > .horizontal-grabber {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.editor-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 4 2 4 0;
+}
+
+/* ------------------------------------------------------------------ кнопки */
+
+.button {
+    -color-button-bg: -glass-btn-bg;
+    -color-button-border: -glass-btn-border;
+    -color-button-bg-hover: -glass-btn-hover;
+    -color-button-border-hover: -glass-btn-border;
+    -color-button-bg-focused: -glass-btn-bg;
+    -color-button-border-focused: -color-accent-emphasis;
+    -color-button-bg-pressed: -glass-btn-pressed;
+    -color-button-border-pressed: -glass-btn-border;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 6.5 14 6.5 14;
+    -fx-effect: none;
+    -fx-cursor: hand;
+}
+
+.button.small {
+    -fx-background-radius: 10, 9;
+    -fx-padding: 4.5 11 4.5 11;
+}
+
+.button.primary {
+    -color-button-bg: -color-accent-emphasis;
+    -color-button-fg: white;
+    -color-button-border: -color-accent-emphasis;
+    -color-button-bg-hover: -color-accent-fg;
+    -color-button-fg-hover: white;
+    -color-button-border-hover: -color-accent-fg;
+    -color-button-bg-focused: -color-accent-emphasis;
+    -color-button-fg-focused: white;
+    -color-button-bg-pressed: -color-accent-fg;
+    -color-button-fg-pressed: white;
+    -fx-font-weight: bold;
+}
+
+/* Тёмная: оранжевая кнопка в стиле Ableton с тёмной подписью (белый на оранжевом слишком малоконтрастен) */
+.dark .button.primary {
+    -color-button-bg: #FF764D;
+    -color-button-fg: #1E1E1E;
+    -color-button-border: #FF764D;
+    -color-button-bg-hover: #FF8A66;
+    -color-button-fg-hover: #1E1E1E;
+    -color-button-border-hover: #FF8A66;
+    -color-button-bg-focused: #FF764D;
+    -color-button-fg-focused: #1E1E1E;
+    -color-button-bg-pressed: #E8643C;
+    -color-button-fg-pressed: #1E1E1E;
+}
+
+/* Включённое состояние переключателя (например, Black & White) */
+.button.active {
+    -color-button-bg: -color-accent-subtle;
+    -color-button-fg: -color-accent-fg;
+    -color-button-border: -color-accent-emphasis;
+    -color-button-bg-hover: -color-accent-muted;
+    -color-button-fg-hover: -color-accent-fg;
+    -color-button-border-hover: -color-accent-emphasis;
+    -color-button-bg-focused: -color-accent-subtle;
+    -color-button-fg-focused: -color-accent-fg;
+    -color-button-bg-pressed: -color-accent-muted;
+    -color-button-fg-pressed: -color-accent-fg;
+}
+
+.button.danger {
+    -color-button-bg: rgba(255, 69, 58, 0.16);
+    -color-button-fg: -color-danger-fg;
+    -color-button-border: rgba(255, 69, 58, 0.40);
+    -color-button-bg-hover: rgba(255, 69, 58, 0.30);
+    -color-button-fg-hover: -color-danger-fg;
+    -color-button-border-hover: rgba(255, 69, 58, 0.55);
+    -color-button-bg-focused: rgba(255, 69, 58, 0.16);
+    -color-button-fg-focused: -color-danger-fg;
+    -color-button-border-focused: -color-danger-emphasis;
+    -color-button-bg-pressed: rgba(255, 69, 58, 0.22);
+    -color-button-fg-pressed: -color-danger-fg;
+}
+
+.button.icon-button {
+    -fx-background-radius: 20, 19;
+    -fx-min-width: 36;
+    -fx-padding: 5 11 5 11;
+    -fx-font-size: 15px;
+}
+
+/* ------------------------------------------------------------------ поля ввода */
+
+.text-input {
+    -color-input-bg: -glass-input-bg;
+    -color-input-border: -glass-input-border;
+    -color-input-bg-focused: -glass-input-bg-focus;
+    -color-input-border-focused: -color-accent-emphasis;
+    -color-input-bg-readonly: -glass-input-bg;
+    -fx-background-radius: 12, 11;
+}
+
+.text-field {
+    -fx-padding: 7 12 7 12;
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane > .viewport,
+.text-area .content {
+    -fx-background-color: transparent;
+}
+
+.search-field {
+    -fx-background-radius: 20, 19;
+    -fx-padding: 7 16 7 16;
+}
+
+.combo-box-base {
+    -fx-background-color: -glass-input-border, -glass-input-bg;
+    -fx-background-radius: 12, 11;
+}
+
+.combo-box-base:focused,
+.combo-box-base:showing {
+    -fx-background-color: -color-accent-emphasis, -glass-input-bg-focus;
+}
+
+.combo-box-base > .text-field {
+    -fx-background-color: transparent;
+}
+
+.form-grid .text-input.edited {
+    -color-input-border: -color-accent-emphasis;
+}
+
+.form-grid .text-input.mixed {
+    -fx-prompt-text-fill: -color-warning-fg;
+}
+
+.dark .form-grid .text-input.mixed {
+    -fx-prompt-text-fill: #5CC8D7; /* голубой: отличает «multiple values» от янтарного акцента */
+}
+
+/* ------------------------------------------------------------------ таблица треков */
+
+.table-view {
+    -color-cell-bg: transparent;
+    -color-cell-bg-odd: transparent;
+    -color-cell-border: transparent;
+    -color-header-bg: transparent;
+    -color-header-fg: -glass-text-muted;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.table-view > .column-header-background,
+.table-view > .column-header-background .filler,
+.table-view > .column-header-background .column-header,
+.table-view .corner,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view > .column-header-background .column-header {
+    -fx-size: 34px;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-cell-size: 34px;
+}
+
+.table-view .table-row-cell .table-cell {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+
+.table-view .table-row-cell:filled:hover {
+    -fx-background-color: -glass-hover;
+    -fx-background-radius: 10;
+    -fx-background-insets: 1 2 1 2;
+}
+
+.table-view .table-row-cell:filled:selected,
+.table-view .table-row-cell:filled:selected:hover {
+    -fx-background-color: -glass-select-inactive;
+    -fx-background-radius: 10;
+    -fx-background-insets: 1 2 1 2;
+}
+
+.table-view:focused .table-row-cell:filled:selected,
+.table-view:focused .table-row-cell:filled:selected:hover {
+    -fx-background-color: -glass-select;
+}
+
+.table-view .dirty-dot {
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 11px;
+    -fx-padding: 0;            /* отступ ячейки по умолчанию шире колонки в 24 px → «…» */
+    -fx-text-overrun: clip;
+    -fx-alignment: center;
+}
+
+/* ------------------------------------------------------------------ панель редактора */
+
+/* Кликабельные зоны пустого состояния: курсор-рука + лёгкая подсветка при наведении */
+.drop-zone {
+    -fx-background-radius: 18;
+}
+
+.drop-zone.clickable {
+    -fx-cursor: hand;
+}
+
+.drop-zone.clickable:hover {
+    -fx-background-color: -glass-hover;
+}
+
+.drop-zone.clickable:pressed {
+    -fx-background-color: -glass-select-inactive;
+}
+
+.empty-subtitle {
+    -fx-text-alignment: center;
+}
+
+.empty-glyph {
+    -fx-font-size: 68px;
+    -fx-text-fill: -glass-text-muted;
+}
+
+.empty-title {
+    -fx-font-size: 17px;
+}
+
+.empty-subtitle,
+.info-label,
+.path-label,
+.form-label,
+.status-text {
+    -fx-text-fill: -glass-text-muted;
+}
+
+.empty-subtitle { -fx-font-size: 13px; }
+.info-label { -fx-font-size: 12px; }
+.path-label { -fx-font-size: 11.5px; }
+.status-text { -fx-font-size: 12px; }
+
+.selection-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.section-title {
+    -fx-font-weight: bold;
+}
+
+/* Обложка: изображение рисуется в скруглённый Rectangle (сглаженный край, без артефактов обрезки) */
+.cover-pane {
+    -fx-background-color: -glass-input-bg;
+    -fx-background-radius: 24;
+    -fx-border-color: -glass-input-border;
+    -fx-border-style: segments(7, 5);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 24;
+    -fx-cursor: hand;
+}
+
+.cover-pane.has-cover {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.cover-pane.drop-target {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-style: solid;
+    -fx-border-width: 2.5;
+}
+
+.cover-art {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.38), 22, 0.05, 0, 8);
+}
+
+.cover-placeholder {
+    -fx-text-fill: -glass-text-muted;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-padding: 14;
+}
+
+/* ------------------------------------------------------------------ обратная связь */
+
+.status-text.success { -fx-text-fill: -color-success-fg; }
+.status-text.error { -fx-text-fill: -color-danger-fg; }
+
+.drop-overlay {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-width: 3;
+    -fx-border-insets: 8;
+    -fx-border-radius: 26;
+    -fx-background-insets: 8;
+    -fx-background-radius: 26;
+}
+
+.drop-overlay-text {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-accent-fg;
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 16;
+    -fx-padding: 14 28 14 28;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.30), 20, 0.05, 0, 6);
+}
+
+.toast {
+    -fx-background-radius: 16;
+    -fx-padding: 10 20 10 20;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: rgb(72, 72, 80);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 18, 0.05, 0, 6);
+}
+
+.toast.success { -fx-background-color: rgb(40, 160, 80); }
+.toast.error { -fx-background-color: rgb(215, 58, 49); }
+
+/* ------------------------------------------------------------------ диалог обрезки */
+
+.crop-stage {
+    -fx-background-color: rgba(0, 0, 0, 0.28);
+    -fx-background-radius: 16;
+}

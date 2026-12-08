@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Rectangle?>
+
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.mactagger.controller.MainController" styleClass="app-root">
+
+    <BorderPane>
+        <top>
+            <VBox>
+                <MenuBar fx:id="menuBar" useSystemMenuBar="true">
+                    <Menu text="File">
+                        <MenuItem text="Add Files…" onAction="#onAddFiles" accelerator="Shortcut+O"/>
+                        <MenuItem text="Add Folder…" onAction="#onAddFolder" accelerator="Shortcut+Shift+O"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem fx:id="saveMenuItem" text="Save" onAction="#onSave" accelerator="Shortcut+S"/>
+                        <MenuItem fx:id="saveAllMenuItem" text="Save All" onAction="#onSaveAll" accelerator="Shortcut+Shift+S"/>
+                        <MenuItem fx:id="revertMenuItem" text="Revert to Saved" onAction="#onRevert" accelerator="Shortcut+R"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem fx:id="removeMenuItem" text="Remove from List" onAction="#onRemoveFromList"/>
+                        <MenuItem text="Clear List" onAction="#onClearList"/>
+                    </Menu>
+                    <Menu text="Edit">
+                        <MenuItem fx:id="pasteCoverMenuItem" text="Paste Cover Art  (⌘V)" onAction="#onPasteCover"/>
+                        <MenuItem fx:id="chooseCoverMenuItem" text="Choose Cover Art…" onAction="#onChooseCover"/>
+                        <MenuItem fx:id="cropCoverMenuItem" text="Crop Cover…" onAction="#onCropCover" accelerator="Shortcut+K"/>
+                        <MenuItem fx:id="grayCoverMenuItem" text="Convert Cover to Black &amp; White" onAction="#onGrayscaleCover" accelerator="Shortcut+Shift+B"/>
+                        <MenuItem fx:id="removeCoverMenuItem" text="Remove Cover Art" onAction="#onRemoveCover"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem fx:id="autoFillMenuItem" text="Auto-fill from Filename" onAction="#onAutoFill" accelerator="Shortcut+E"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Defaults…" onAction="#onDefaultsDialog"/>
+                        <MenuItem text="Find" onAction="#onFocusSearch" accelerator="Shortcut+F"/>
+                    </Menu>
+                    <Menu fx:id="themeMenu" text="View"/>
+                </MenuBar>
+
+                <HBox styleClass="toolbar-wrap">
+                    <padding><Insets top="12" right="12" bottom="0" left="12"/></padding>
+                    <ToolBar styleClass="glass-toolbar" HBox.hgrow="ALWAYS">
+                        <Button text="＋  Add Files" onAction="#onAddFiles"/>
+                        <Button text="＋  Add Folder" onAction="#onAddFolder"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button fx:id="saveButton" text="Save  ⌘S" onAction="#onSave" styleClass="primary"/>
+                        <Button fx:id="saveAllButton" text="Save All" onAction="#onSaveAll"/>
+                        <Button fx:id="revertButton" text="↺  Revert" onAction="#onRevert"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button fx:id="removeButton" text="Remove from List" onAction="#onRemoveFromList"/>
+                        <Pane HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="themeButton" onAction="#onToggleTheme" styleClass="icon-button"/>
+                    </ToolBar>
+                </HBox>
+            </VBox>
+        </top>
+
+        <center>
+            <SplitPane fx:id="splitPane" dividerPositions="0.32" styleClass="glass-split">
+                <!-- Слева: список треков (≈30%) -->
+                <VBox spacing="10" minWidth="270" styleClass="glass-card">
+                    <padding><Insets top="12" right="10" bottom="10" left="12"/></padding>
+                    <TextField fx:id="searchField" promptText="Filter by filename, title or artist" styleClass="search-field"/>
+                    <TableView fx:id="trackTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="dirtyCol" text="" minWidth="24" maxWidth="24" prefWidth="24" sortable="false" resizable="false"/>
+                            <TableColumn fx:id="fileCol" text="Filename" prefWidth="180"/>
+                            <TableColumn fx:id="titleCol" text="Title" prefWidth="140"/>
+                            <TableColumn fx:id="artistCol" text="Artist" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- Справа: редактор (≈70%) -->
+                <StackPane minWidth="440" styleClass="glass-card">
+                    <VBox fx:id="emptyPane" alignment="CENTER" spacing="10" styleClass="empty-pane, drop-zone"
+                          onMouseClicked="#onEmptyZoneClicked">
+                        <StackPane.margin><Insets top="12" right="12" bottom="12" left="12"/></StackPane.margin>
+                        <Label text="♫" styleClass="empty-glyph"/>
+                        <Label fx:id="emptyTitle" text="Drop audio files or folders here" styleClass="empty-title"/>
+                        <Label fx:id="emptySubtitle" text="MP3 · FLAC · M4A · OGG · WAV · AIFF" styleClass="empty-subtitle"/>
+                    </VBox>
+
+                    <ScrollPane fx:id="editorScroll" fitToWidth="true" visible="false" styleClass="editor-scroll">
+                        <VBox spacing="20" styleClass="editor-pane">
+                            <padding><Insets top="22" right="24" bottom="24" left="24"/></padding>
+
+                            <HBox spacing="22">
+                                <StackPane fx:id="coverPane" styleClass="cover-pane" minWidth="224" minHeight="224"
+                                           prefWidth="224" prefHeight="224" maxWidth="224" maxHeight="224">
+                                    <Rectangle fx:id="coverArt" width="212" height="212" arcWidth="30" arcHeight="30"
+                                               styleClass="cover-art"/>
+                                    <Label fx:id="coverPlaceholder" styleClass="cover-placeholder" wrapText="true"
+                                           text="No cover&#10;Drop an image here or press ⌘V"/>
+                                </StackPane>
+
+                                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                    <Label fx:id="selectionLabel" styleClass="selection-title" wrapText="true"/>
+                                    <Label fx:id="pathLabel" styleClass="path-label" wrapText="true"/>
+                                    <Label fx:id="audioInfoLabel" styleClass="info-label" wrapText="true"/>
+                                    <Pane VBox.vgrow="ALWAYS"/>
+                                    <Label fx:id="coverInfoLabel" styleClass="info-label"/>
+                                    <FlowPane hgap="6" vgap="6">
+                                        <Button text="Paste" onAction="#onPasteCover" styleClass="small"/>
+                                        <Button text="Choose…" onAction="#onChooseCover" styleClass="small"/>
+                                        <Button fx:id="cropButton" text="Crop…" onAction="#onCropCover" styleClass="small"/>
+                                        <Button fx:id="grayButton" text="Black &amp; White" onAction="#onGrayscaleCover" styleClass="small"/>
+                                        <Button fx:id="exportCoverButton" text="Export…" onAction="#onExportCover" styleClass="small"/>
+                                        <Button fx:id="removeCoverButton" text="Remove" onAction="#onRemoveCover" styleClass="small, danger"/>
+                                    </FlowPane>
+                                </VBox>
+                            </HBox>
+
+                            <GridPane fx:id="formGrid" hgap="12" vgap="11" styleClass="form-grid"/>
+
+                            <VBox spacing="8" styleClass="glass-inset">
+                                <padding><Insets top="14" right="16" bottom="16" left="16"/></padding>
+                                <Label text="Auto-fill from filename" styleClass="section-title"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <ComboBox fx:id="patternBox" editable="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    <Button text="Apply  ⌘E" onAction="#onAutoFill"/>
+                                </HBox>
+                                <CheckBox fx:id="useFilenameTitle" text="Use filename as title (without extension)"/>
+                                <Label fx:id="patternPreview" styleClass="info-label" wrapText="true"/>
+                            </VBox>
+                        </VBox>
+                    </ScrollPane>
+                </StackPane>
+            </SplitPane>
+        </center>
+
+        <bottom>
+            <HBox alignment="CENTER_LEFT" styleClass="status-wrap">
+                <padding><Insets top="0" right="12" bottom="12" left="12"/></padding>
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="glass-status" HBox.hgrow="ALWAYS">
+                    <padding><Insets top="7" right="16" bottom="7" left="16"/></padding>
+                    <Label fx:id="statusLabel" text="Ready" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="status-text"/>
+                    <ProgressBar fx:id="progressBar" prefWidth="160" visible="false" managed="false"/>
+                    <Label fx:id="countLabel" styleClass="status-text"/>
+                </HBox>
+            </HBox>
+        </bottom>
+    </BorderPane>
+
+    <!-- Оверлей перетаскивания -->
+    <VBox fx:id="dropOverlay" alignment="CENTER" mouseTransparent="true" visible="false" styleClass="drop-overlay">
+        <Label text="Drop to add tracks" styleClass="drop-overlay-text"/>
+    </VBox>
+
+    <!-- Уведомления -->
+    <VBox fx:id="toastBox" alignment="BOTTOM_CENTER" spacing="8" mouseTransparent="true" pickOnBounds="false"
+          StackPane.alignment="BOTTOM_CENTER" maxHeight="-Infinity" maxWidth="-Infinity">
+        <StackPane.margin><Insets bottom="64"/></StackPane.margin>
+    </VBox>
+</StackPane>
